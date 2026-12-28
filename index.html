@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <link rel="preconnect" href="https://image.tmdb.org" crossorigin><link rel="preconnect" href="https://api.themoviedb.org" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="dns-prefetch" href="https://image.tmdb.org">
-<meta charset="UTF-8"><meta name="ct-version" content="899303c23b31">
+<meta charset="UTF-8"><meta name="ct-version" content="4df3e058e3f0">
 <script>/* 🏠 26/12/2026 : l'appli habite à /Streamly/. Ouverte à l'ancienne adresse, elle y va toute seule. C'est le même site : le compte, les réglages et les films gardés suivent */
 (function(){var V='/cine-tracker/',d=document;if(location.pathname.indexOf(V)!==0)return;
   window.ctDemenage=function(){return fetch('/Streamly/manifest.webmanifest?d='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok||(performance.now()>12000&&!(window.CineReprend&&CineReprend.peut())))return 0;
@@ -32692,7 +32692,7 @@ var NF22_ST=/\bvost ?(?:a|f|fr)?\b|\bvostfr\b|\bsub[ ._-]?(?:french|fr)\b|\b(?:f
 function nf22Dr(t){return new Set(String(t).match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu)||[]).size;}
 function nf22Dt(t){return String(t).indexOf('🇫🇷')>=0&&!nf22Vf(t);}
 function nf22Vf(t){t=String(t).replace(/\bmulti[ ._-]*(?:subs?|sous[ ._-]?titres?)\b|\b(?:french|fr|vf)[ ._-]*(?:subs?|subtitles?|forced)\b|\bsub(?:s|bed|titles?)?[ ._:-]*(?:french|fr)\b|sous[- ]titr\S*\s+(?:en\s+)?fran[cç]ais/gi,' ');
-  if(/\b(?:vf[fqi2]?|vof|truefrench|french)\b|fran[cç]ais/i.test(t))return true;if(t.indexOf('🇫🇷')>=0)return nf22Dr(t)<10||/\bmulti\b/i.test(t);return /\bmulti\b/i.test(t)&&!/[\u{1F1E6}-\u{1F1FF}]{2}/u.test(t)&&!/\b(?:ita(?:lian)?|spanish|castellano|latino|german|deutsch|portuguese|dublado|russian|rus|hindi|tamil|telugu|polish|korean|japanese)\b/i.test(t);}
+  if(/\b(?:vf[fqi2]?|vof|truefrench|french)\b|fran[cç]ais/i.test(t))return true;if(t.indexOf('🇫🇷')>=0)return /\bmulti\b/i.test(t)||(nf22Dr(t)<10&&!NF22_ST.test(t));return /\bmulti\b/i.test(t)&&!/[\u{1F1E6}-\u{1F1FF}]{2}/u.test(t)&&!/\b(?:ita(?:lian)?|spanish|castellano|latino|german|deutsch|portuguese|dublado|russian|rus|hindi|tamil|telugu|polish|korean|japanese)\b/i.test(t);}
 /* la langue d'une version, toujours écrite en toutes lettres */
 var NF22_LG=[['🇬🇧|🇺🇸|\\b(?:english|eng)\\b','Anglais'],['🇪🇸|🇲🇽|\\b(?:spanish|castellano|latino|esp)\\b','Espagnol'],['🇮🇹|\\b(?:italian|ita)\\b','Italien'],['🇩🇪|\\b(?:german|deutsch)\\b','Allemand'],['🇵🇹|🇧🇷|\\b(?:portuguese|dublado)\\b','Portugais'],['🇯🇵|\\b(?:japanese|jpn)\\b','Japonais'],['🇰🇷|\\b(?:korean|kor)\\b','Coréen'],['🇷🇺|\\b(?:russian|rus)\\b','Russe'],['🇮🇳|\\b(?:hindi|tamil|telugu)\\b','Hindi'],['🇵🇱|\\bpolish\\b','Polonais']];
 function nf22Lge(t){if(nf22Vf(t))return (/\bvfq\b/i.test(t)&&!/\bvf[fi2]\b|truefrench/i.test(t)?'Français (Québec)':'Français')+(/\bmulti\b|\bdual\b/i.test(t)?' + VO':'');if(/\bvost(?:fr)?\b|\bsubfrench\b/i.test(t))return 'VO sous-titrée français';
@@ -32764,7 +32764,8 @@ function nf22Rank(z){var t=nf22Txt(z.s),q=nf22Q(z.s),r=(q===2160&&nf22Mini(z,q)?
   if(NF22.sonKo&&/\b(?:dd[p+]?[ .]?[1257]|e-?ac-?3|ac-?3|dts|truehd|atmos)/i.test(t))r-=2.3e4;   /* ce navigateur ne sait ni lire ni convertir ces sons : les autres versions d'abord (24/12/2026) */
   if(nf22Meme(z))r+=30;   /* la même version que l'épisode d'avant */
   if(z.refus)r-=2.4e4;   /* son site ne laisse pas lire le fichier : ni langues, ni avance */
-  if(nf22Pref()==='fr'&&nf22VfZ(z))r+=(r>7000&&q>=720?25004:4)+(nf22Cer(z)?3:0);return r;}
+  if(nf22Pref()==='fr'&&nf22VfZ(z))r+=(r>7000&&q>=720?25004:4)+(nf22Cer(z)?3:0);else if(nf22Pref()==='fr'&&NF22_ST.test(t))r+=14;   /* 💬 pas de français parlé : à qualité égale, la version sous-titrée en français d'abord (28/12/2026) */
+  return r;}
 /* ---------- 📶 pour ne jamais couper : la vraie vitesse de la connexion, et la version qu'elle suit (22/12/2026) ----------
    Mesurée pendant les films et les téléchargements, en octets par seconde, retenue un jour. */
 function nf22Vite(v,dl){var o=nf22J('nf22Debit')||{},d=Date.now(),bon=o.v>0&&o.r&&d-o.at<864e5;if(dl&&!(bon&&v>o.v))return bon?o.v:0;   /* un téléchargement n'a qu'une demande : il ne fait jamais baisser la vitesse connue */
@@ -32810,7 +32811,7 @@ function nf22Streams(o){var K=o.type+'/'+o.vid,C=NF22.sc[K];if(C&&(o.min||(C.c.t
         function has(f){return C.Z.some(function(r){return r&&r.some(f);});}
         function out(){if(fin)return;fin=true;C.ok=1;clearInterval(iv);done();}
         function chk(){var t=Date.now()-t0,fr=nf22Pref()==='fr';function bon(z){return nf22Web(z.s)&&!nf22Bo(z,o);}var g4=nf22Grand({C:{c:o}});function k4(z){return nf22Q(z.s)===(g4?2160:1080)&&bon(z)&&nf22Rank(z)>(g4?(fr?4e4:2e4):(fr?3.57e4:1.07e4));}
-          if(C.left<=0||t>30000||(C.c.tout?t>14000:(t>(nf22MemDe(o)&&!has(nf22Meme)?1800:300)&&has(function(z){return k4(z)&&nf22Sec(z)>(g4?0:5.5e5)&&nf22Sec(z)<1.95e6;}))||(t>2300&&has(k4))||(fr&&t>(has(function(z){return nf22Q(z.s)===2160;})?1200:4000)&&has(function(z){return nf22Q(z.s)>=720&&bon(z)&&nf22VfZ(z);}))||(t>7000&&has(function(z){return nf22Web(z.s);}))||(t>12000&&has(function(){return true;}))))out();}
+          if(C.left<=0||t>30000||(C.c.tout?t>14000:(t>(nf22MemDe(o)&&!has(nf22Meme)?1800:300)&&has(function(z){return k4(z)&&nf22Sec(z)>(g4?0:5.5e5)&&nf22Sec(z)<1.95e6;}))||(t>2300&&has(k4))||(fr&&t>(has(function(z){return nf22Q(z.s)===2160;})?1200:4000)&&has(function(z){return nf22Q(z.s)>=720&&bon(z)&&nf22VfZ(z);}))||(fr&&t>2500&&has(function(z){return nf22Q(z.s)>=720&&bon(z)&&NF22_ST.test(nf22Txt(z.s))&&!nf22Dort(z);}))||(t>7000&&has(function(z){return nf22Web(z.s);}))||(t>12000&&has(function(){return true;}))))out();}
         iv=nfNatif.iv(chk,120);
         A.forEach(function(a,i){var u=a.transportUrl.replace(/\/manifest\.json(\?.*)?$/,'')+'/stream/'+o.type+'/'+encodeURIComponent(o.vid).replace(/%3A/gi,':')+'.json';
           nf22Try(function(){return nf22Json(u,12000);},2).then(function(j){nf22DebVu((j&&j.streams)||[]);C.Z[i]=nf22Propre(j&&j.streams).map(function(s){return {s:s,a:a,C:C};});},function(){C.bad++;}).then(function(){C.left--;chk();if(fin)nf22Late(K,C);});});});});}
@@ -34035,8 +34036,15 @@ function nf22SoVeut(){var m=nf22SoM();if(m.l==='non')return null;if(m.l&&m.l!=='
 function nf22SoTrouve(w){var L=NF22.so.L.filter(function(x){return x.l===w.l&&!x.ko;}),u=w.u&&L.filter(function(x){return x.id===w.u;})[0],F=L.filter(function(x){return x.src==='f'&&!!x.f===!!w.f;});return u||F[0]||(w.f?null:L.filter(function(x){return x.src==='a';})[0]||null);}
 function nf22SoChoix(){var S=NF22.so,ss=NF22.sess,w,x;if(!S)return;w=nf22SoVeut();S.fl=null;if(w&&w.au){nf22SoEtr();return;}x=w&&nf22SoTrouve(w);if(!w||x||w.f){nf22SoMet(x||null);return;}
   nf22SoMet(null);nf22SoAdd().then(function(){if(ss!==NF22.sess||NF22.so!==S||S.on)return;w=nf22SoVeut();if(!w||w.f)return;x=nf22SoTrouve(w);if(x){nf22SoMet(x);return;}
-    x=S.L.filter(function(y){return y.l===w.l;});if(x.some(function(y){return y.ko;}))nf22SoDit('💬 Des sous-titres en '+nf22Lng({l:w.l}).toLowerCase()+' existent, mais le site qui les garde ne répond pas (il est peut-être bloqué par le filtre de ton réseau)');
+    if(w.l==='fr'&&nf22SoVost(S))return;x=S.L.filter(function(y){return y.l===w.l;});if(!w.moi&&!x.some(function(y){return !y.ko;})&&nf22SoAng(S,x.length))return;if(x.some(function(y){return y.ko;}))nf22SoDit('💬 Des sous-titres en '+nf22Lng({l:w.l}).toLowerCase()+' existent, mais le site qui les garde ne répond pas (il est peut-être bloqué par le filtre de ton réseau)');
     else if(x[0])nf22SoMet(x[0]);else if(w.moi||NF22.vo)nf22SoDit(NF22.vo&&!w.moi?'💬 Pas de version française, ni de sous-titres français pour l\'instant':'💬 Pas de sous-titres en '+nf22Lng({l:w.l}).toLowerCase()+' trouvés pour l\'instant');});}
+/* 🇫🇷 tes add-ons n'ont pas de sous-titres français pour ce titre, mais une autre version les a dedans (« VOSTFR ») : on passe à elle, sans couper le film (28/12/2026, Kamen Rider My-Th). Pas encore prête chez TorBox, ou version choisie par toi : c'est seulement proposé */
+function nf22SoVost(S){var c=NF22.list[NF22.idx],L,y,w,d=nf22DCours();if(!c||c.file)return false;if(/vost ?fr|sub[ ._-]?french/i.test(nf22Txt(c.s))){nf22SoDit('💬 Cette version est annoncée avec les sous-titres français déjà dans l\'image');return true;}if((S.vo2||0)>1)return false;c.st0=1;
+  L=NF22.list.filter(function(z){return z!==c&&!z.file&&!z.bad&&!z.mute&&!z.st0&&nf22Web(z.s)&&NF22_ST.test(nf22Txt(z.s))&&nf22Q(z.s)>1;}).sort(function(a,b){return nf22Rank(b)-nf22Rank(a);});y=L.filter(function(z){return !nf22Dort(z);})[0]||L[0];if(!y)return false;w=NF22.list.indexOf(y);S.vo2=(S.vo2||0)+1;
+  if(d||NF22.choisi||nf22Dort(y)){nf22SoAng(S,0,1);nf22Hint('💬 Une version avec les sous-titres français existe ('+nf22Lab(y).q+') : touche ici pour la mettre',function(){nf22Pick(NF22.list.indexOf(y));});return true;}
+  if(nf22Double()){NF22.chg++;nf22Passe(w,{st:1,dit:'💬 Voilà la version avec les sous-titres français'});nf22Hint('💬 Je prépare la version avec les sous-titres français. Ton film continue',null,9000);}else nf22Change(w,'💬 Je prends la version avec les sous-titres français');return true;}
+/* toujours rien en français, et le film ne parle pas anglais : les sous-titres anglais plutôt que rien */
+function nf22SoAng(S,ko,tais){var I=NF22.inf,a=I&&I.L[I.i],x;if(!a||/^en/i.test(a.l||'')||a.fr)return false;x=nf22SoTrouve({l:'en',f:0});if(!x)return false;nf22SoMet(x);if(!tais)nf22SoDit(ko?'💬 Les sous-titres français ne répondent pas : je mets les anglais':'💬 Pas de sous-titres français pour l\'instant : je mets les anglais');return true;}
 /* 🌍 film en français, mais des personnages parlent une autre langue : les sous-titres français de CES passages, tout seuls. Dans l'ordre :
    1. la piste « forcée » française du film  2. une piste forcée dans une autre langue : elle dit QUAND, la piste française dit QUOI  3. les images d'un Blu-ray marquées « langue étrangère »
    4. chez tes add-ons, le fichier français tout mince (quelques phrases) à côté du complet. Le film passe avant : on ne cherche qu'une fois bien lancé */
@@ -34065,12 +34073,17 @@ function nf22SoMet(x){var S=NF22.so;if(!S)return;S.on=x||null;S.h=null;clearInte
 function nf22SoLit(x){var c=new AbortController(),t=setTimeout(function(){c.abort();},12000);return fetch(x.url,{signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer();})
   .then(function(b){return nf22Eng().then(function(M){return M.lisTexte(b,x.l);});}).then(function(L){clearTimeout(t);if(!L.length)throw new Error('vide');x.C=L;},function(e){clearTimeout(t);throw e;});}
 /* ce que donnent tes add-ons, une fois par titre et seulement quand il le faut ; l'empreinte du fichier retrouve ceux qui sont calés pour lui */
-function nf22SoAdd(){var S=NF22.so,c=NF22.cur,ss=NF22.sess;if(!S||!c)return Promise.resolve();if(S.ap)return S.ap;if(navigator.onLine===false||!str16On())return Promise.resolve();S.et=1;nf22PanR();
+function nf22SoAdd(){var S=NF22.so,c=NF22.cur,ss=NF22.sess;if(!S||!c)return Promise.resolve();if(S.ap)return S.ap;if(navigator.onLine===false||!str16On())return Promise.resolve();S.et=1;S.rate=0;nf22PanR();
   function pret(n){return NF22.ok||n<1||ss!==NF22.sess?Promise.resolve():nf22Wait(300).then(function(){return pret(n-1);});}   /* le film passe avant */
   return S.ap=Promise.all([nf22Addons(),pret(40)]).then(function(A){if(ss!==NF22.sess)throw 0;var B=A[0].filter(function(a){return nf22Can(a,c.type,c.vid,'subtitles');});S.nb=B.length;if(!B.length)return [];
-    return nf22SoX(S).then(function(q){return Promise.all(B.map(function(a){return nf22Json(a.transportUrl.replace(/\/manifest\.json(\?.*)?$/,'')+'/subtitles/'+c.type+'/'+encodeURIComponent(c.vid).replace(/%3A/gi,':')+(q?'/'+q:'')+'.json',12000).then(function(j){
-      return ((j&&j.subtitles)||[]).filter(function(x){return x&&nf22SoWeb(x.url);}).map(function(x,i){return {src:'a',l:nf22SoLg(x.lang),url:x.url,id:String(x.id||i),m:x.m,n:a.manifest.name||''};});},function(){S.rate=1;return [];});}));});})
-  .then(function(R){if(NF22.so!==S)return;R.forEach(function(L){S.L=S.L.concat(L);});nf22SoTri(S);S.et=2;if(S.rate&&!R.some(function(L){return L.length;}))S.ap=null;nf22PanR();},function(){if(NF22.so!==S)return;S.et=3;S.ap=null;nf22PanR();});}
+    /* chacun montre les siens dès qu'il répond : un add-on lent ou mort ne retient plus les autres (28/12/2026). On décide quand il y a du français, quand tous ont répondu, ou au bout de 6 s */
+    return nf22SoX(S).then(function(q){return new Promise(function(ok){var n=B.length,t=0,fin=0;function bon(){return NF22.so===S&&ss===NF22.sess;}function va(){if(!fin){fin=1;ok();}}setTimeout(va,6000);
+      B.forEach(function(a){nf22Json(a.transportUrl.replace(/\/manifest\.json(\?.*)?$/,'')+'/subtitles/'+c.type+'/'+encodeURIComponent(c.vid).replace(/%3A/gi,':')+(q?'/'+q:'')+'.json',12000).then(function(j){
+        return ((j&&j.subtitles)||[]).filter(function(x){return x&&nf22SoWeb(x.url);}).map(function(x,i){return {src:'a',l:nf22SoLg(x.lang),url:x.url,id:String(x.id||i),m:x.m,n:a.manifest.name||''};});},function(){S.rate=1;return [];}).then(function(L){n--;if(!bon()){va();return;}
+          if(L.length){S.L=S.L.concat(L);nf22SoTri(S);nf22PanR();if(!t&&L.some(function(x){return x.l==='fr';}))t=setTimeout(va,500);}
+          if(fin&&L.length){var w=nf22SoVeut();if(w&&!w.au&&(!S.on||S.on.l!==w.l)&&L.some(function(x){return x.l===w.l;}))nf22SoChoix();}   /* arrivés après la décision, et c'est la bonne langue */
+          if(!n)va();});});});});})
+  .then(function(){if(NF22.so!==S)return;S.et=2;if(S.rate&&!S.L.some(function(x){return x.src==='a';}))S.ap=null;nf22PanR();},function(){if(NF22.so!==S)return;S.et=3;S.ap=null;nf22PanR();});}
 function nf22SoX(S){var z=S.z,h=(z&&z.s.behaviorHints)||{},f=S.f,t=(f&&f.acces&&f.acces.taille)||+h.videoSize||0;
   return (h.videoHash?Promise.resolve(h.videoHash):f?Promise.race([nf22Eng().then(function(M){return M.empreinte(f);}),nf22Wait(4000)]).catch(function(){}):Promise.resolve()).then(function(k){return [k?'videoHash='+encodeURIComponent(k):'',t?'videoSize='+t:'',h.filename?'filename='+encodeURIComponent(h.filename):''].filter(Boolean).join('&');});}
 /* dix fois par seconde : le texte du moment (en haut ou en bas). La page n'est touchée que quand il change */
@@ -34092,7 +34105,7 @@ function nf22SoPan(row){var S=NF22.so,m=nf22SoM(),p=nf22SoP(),n={},au,h,x,A=0,C=
   S.L.forEach(function(y,i){var k=y.src+y.l,q=n[k]=(n[k]||0)+1;if(y.src==='a'&&q>(y.l==='fr'?6:y.l==='en'?3:1))return;if(y.l!=='fr'&&y.l!=='en'&&y!==x){A++;if(!S.tout)return;}C++;
     h+=row('so',i,!au&&y===x,esc(nom(y)),esc([y.src==='f'?(y.f?'Seulement les passages en langue étrangère':y.im?'Dans le film, en images':'Dans le film'):y.n,y.src==='f'?y.n:q>1?'n° '+q:'',y.so?'sourds et malentendants':'',y.ko?'ne répond pas':y===x&&!y.C?'ça charge…':''].filter(Boolean).join(' · ')));});
   if(A)h+=row('sol',0,false,S.tout?'Moins de langues':'Autres langues ('+A+')');
-  if(S.et===1)h+='<p>⏳ Je cherche ceux de tes add-ons…</p>';else if(S.et===3||S.rate)h+='<p>📶 Un add-on de sous-titres ne répond pas pour l\'instant.</p>';else if(S.et===2&&!C)h+='<p>'+(S.nb?'Aucun sous-titre trouvé pour ce titre.':'Aucun add-on de sous-titres sur ton compte Stremio.')+'</p>';
+  if(S.et===1)h+='<p>⏳ Je cherche ceux de tes add-ons…</p>';else if(S.et===3||(S.rate&&!S.L.some(function(y){return y.src==='a';})))h+='<p>📶 Un add-on de sous-titres ne répond pas pour l\'instant.</p>';else if(S.et===2&&!C)h+='<p>'+(S.nb?'Aucun sous-titre trouvé pour ce titre.':'Aucun add-on de sous-titres sur ton compte Stremio.')+'</p>';
   return h+'<div class="nf22-sf"><div class="nf22-sr"><span>Taille</span><button type="button" data-a="soz" data-n="-1" aria-label="Plus petit">A−</button><button type="button" data-a="soz" data-n="1" aria-label="Plus gros">A+</button><button type="button" data-a="sof" class="'+(p.f?'on':'')+'">Fond</button></div>'
     +'<div class="nf22-sr"><span>Décalage</span><button type="button" data-a="sod" data-n="-1" aria-label="Plus tôt">−0,5</button><b>'+(S.d>0?'+':'')+String(S.d).replace('.',',').replace('-','−')+' s</b><button type="button" data-a="sod" data-n="1" aria-label="Plus tard">+0,5</button></div></div>';}
 function nf22SoAct(a,b){var S=NF22.so,p=nf22SoP(),n=b?+b.dataset.n:0,x;if(!S||!NF22.cur)return;function garde(o){o.at=Date.now();o.vu=NF22.vuId;o.d=S.d||0;p.m[NF22.cur.tt]=o;nf22SoG();}
