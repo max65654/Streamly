@@ -35,10 +35,11 @@ const LISTE = [
   ['« Alors, ton avis ? » (fini sur Stremio)', 'function av27Show(', "/* en arrivant : on attend", { 'six étoiles': '[1,2,3,4,5,6]', 'le cœur': COEUR, 'l’avis': '<textarea' }],
   ['« Soirée faite »', 'function openNightDone(n)', 'function planFeedback(', { 'six étoiles': '[1,2,3,4,5,6]', 'le cœur': 'nd-fav', 'l’avis': '<textarea' }],
   ['Les épisodes dans la fiche', 'data-ereact=', 'data-ec=', { 'six étoiles': '★★★★★★', 'le cœur': COEUR, 'la note exacte': 'ep-rn' }],
+  ['La page Programme', '/* PROG34 début */', '/* PROG34 fin */', { 'chercher un film ou une série': 'Ajouter un film ou une série', 'les épisodes qui manquent': 'function manque(', 'l’heure de départ': 'data-c="h"', 'le jour': 'data-c="d"', 'pause entre deux titres': 'data-c="p"', 'pause entre deux épisodes': 'data-c="q"', 'l’heure du lit': 'data-c="f"', 'une pause à soi avant chaque titre': "'g+'", 'ajouter une pause, un repas': 'data-a="pause"', 'pas avant telle heure': "'fixe'", 'déplacer (glisser, monter, descendre)': 'data-draghandle', 'couper une série en deux': "'coupe'", 'regarder': "'joue'", 'recaler sur maintenant': 'data-a="recale"', 'envoyer': 'data-a="envoie"', 'annuler': 'data-a="annule"', 'mes anciens marathons': 'data-a="marathon"' }],
   ['La fiche complète d’un titre', 'id="rating-field"', 'id="tags-wrap"', { 'la note': 'id="rating-input"', 'la 6e étoile': 'id="ban-toggle"', 'le cœur': 'id="heart-toggle"' }],
 ];
 const I = lis('index.html'), manque = []; let n = 0;
 for (const [ou, a, z, Q] of LISTE) { const i = I.indexOf(a), j = i < 0 ? -1 : I.indexOf(z, i); if (i < 0 || j < 0) { manque.push(ou + ' : introuvable (récrite ? mettre à jour LISTE, sans rien enlever)'); continue; } const m = I.slice(i, j); for (const [quoi, x] of Object.entries(Q)) { n++; if (!m.includes(x)) manque.push(ou + ' : il manque ' + quoi); } }
 
 if (perdus.length || manque.length) { console.log('⛔ acquis : ' + (perdus.length + manque.length) + ' chose(s) en moins\n  ' + manque.concat(perdus).join('\n  ') + '\n  → à remettre. Si Max a demandé de l’enlever, ou si c’est renommé : acquis/enleves.json, avec la raison.'); process.exit(1); }
-console.log('✓ acquis : ' + B.size + ' boutons et champs, aucun disparu ; les ' + n + ' éléments des cartes de note sont là');
+console.log('✓ acquis : ' + B.size + ' boutons et champs, aucun disparu ; les ' + n + ' éléments à garder ensemble sont là');
