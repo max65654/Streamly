@@ -73,9 +73,9 @@ export class Avance {
 
   /* 🤝 plusieurs films sur la même connexion (23/12/2026, demandé par Max : « au moins 3 4K en même temps »).
      Avant, chaque lecteur prenait tout ce qui passait jusqu'à 3 Go d'avance, même quand un autre n'avait presque rien. Maintenant : à fond tant qu'il a moins de 25 s de réserve, puis de plus en plus doucement, toujours plus vite que le film.
-     2,5 fois d'abord, 1,6 fois passé 1 min, 1,3 fois passé 2 min 30. Ce qui n'est pas pris reste aux autres */
+     2,5 fois d'abord, 2 fois passé 1 min 30, 1,5 fois passé 5 min (01/01/2027 : plus de réserve, pour que la 4K tienne quand la Wi-Fi baisse). Ce qui n'est pas pris reste aux autres */
   secondes() { return this.marge ? this.devant() * 8 / this.marge : 0; }
-  allure() { const s = this.secondes(); return !this.marge || this.frein || s < 25 ? Infinity : this.marge / 8 * (s < 60 ? 2.5 : s < 150 ? 1.6 : 1.3); }
+  allure() { const s = this.secondes(); return !this.marge || this.frein || s < 25 ? Infinity : this.marge / 8 * (s < 90 ? 2.5 : s < 300 ? 2 : 1.5); }
   /* combien de temps attendre avant le prochain morceau (0 : tout de suite) */
   patience(n) {
     const v = this.allure(), t = Date.now(); if (v === Infinity) { this.jetA = 0; return 0; }
@@ -696,31 +696,42 @@ export function reperes(f) {
     return { D: f.duree, pistes: [...P.values()].map(L => L.sort((a, b) => a - b)), images };
   } catch { return null; }
 }
-/* pendant / apres : ce que dit TMDB (scène pendant, après le générique) ; base : le début du générique s'il est connu. Rend gen (début du générique), sur (on peut s'y fier), sc (les scènes, dans l'ordre) */
+/* pendant / apres : ce que dit TMDB (scène pendant, après le générique) ; base : le début du générique s'il est connu. Rend gen (début du générique), sur (on peut s'y fier), net (les images le confirment : on peut sortir tout seul), sc (les scènes, dans l'ordre).
+   Refait le 01/01/2027 : dans « Evil Dead Burn », un long passage sombre et muet, vingt minutes avant la fin, était pris pour le générique, et « aller à la scène » tombait en plein film. Maintenant il faut : les 18 dernières minutes, une image aussi légère que des noms sur du noir, et presque plus personne qui parle derrière. Un doute : aucun bouton */
 export function scenes({ D, pistes = [], images = [], pendant = false, apres = false, base = 0 }) {
-  const R = { gen: 0, sur: false, sc: [] }; if (!(D > 60)) return R;
-  const N = Math.ceil(D / 2), W = new Float64Array(N), I = images.length > 20 ? images : null;
+  const R = { gen: 0, sur: false, net: false, sc: [] }; if (!(D > 60)) return R;
+  const N = Math.ceil(D / 2), W = new Float64Array(N), I = images.length > 20 ? images : null, LONG = Math.min(1080, D * .22);
   if (I) for (let i = 0, k = 0; i < N; i++) { const t = i * 2 + 1; while (k < I.length - 2 && I[k + 1][0] <= t) k++; const d = I[k + 1][0] - I[k][0]; W[i] = d > 0 ? Math.max(0, (I[k + 1][1] - I[k][1]) / d) : 0; }
   const rang = (L, p) => { const T = [...L].sort((a, b) => a - b); return T[Math.floor((T.length - 1) * p)]; }, bas = Math.min(rang(W, .04), rang(W.slice(-300), .12)) /* le générique : au moins un huitième des dix dernières minutes */, seuil = bas + .35 * (rang(W, .5) - bas), leger = i => !!I && W[i] < seuil, pas = t => Math.max(0, Math.min(N - 1, Math.floor(t / 2)));
-  const calme = (a, z) => { if (!I) return .5; const i = pas(a), j = Math.max(i + 1, pas(z)); let n = 0; for (let k = i; k < j; k++) n += leger(k); return n / (j - i); };
-  const Q = D - Math.min(1800, D * .3), max = Math.max(0, ...pistes.map(p => p.length)), P = pistes.filter(p => p.length > 3 && p.length >= max * .6), U = P.flatMap((p, i) => p.filter(t => t >= Q && t < D).map(t => [t, i])).sort((a, b) => a[0] - b[0]);
+  const part = (a, z, m) => { if (!I) return .5; const i = pas(a), j = Math.max(i + 1, pas(z)); let n = 0; for (let k = i; k < j; k++) n += W[k] < m; return n / (j - i); }, calme = (a, z) => part(a, z, seuil), milieu = (a, z) => I ? rang(W.slice(pas(a), Math.max(pas(a) + 1, pas(z))), .5) : 0;
+  const Q = D - Math.min(1800, D * .3), max = Math.max(0, ...pistes.map(p => p.length)), P = max < D / 90 ? [] /* que les passages en langue étrangère : on ne sait pas quand ça parle */ : pistes.filter(p => p.length > 3 && p.length >= max * .6), U = P.flatMap((p, i) => p.filter(t => t >= Q && t < D).map(t => [t, i])).sort((a, b) => a[0] - b[0]);
   let G = []; for (const [t, i] of U) { const g = G[G.length - 1]; if (!g || t - g.z > 40) G.push({ a: t, z: t, n: 1, p: new Set([i]) }); else { g.z = t; g.n++; g.p.add(i); } }
   G = G.filter((g, k) => !k || (g.p.size >= P.length / 2 && g.n / g.p.size >= 2));   /* une ligne seule (« Sous-titres : … ») n'est pas une scène */
-  if (base > D * .6 && base < D && !G.some(g => g.a < base - 10 && g.z > base + 45)) { R.gen = base; R.sur = true; }
+  if (base > D * .6 && base < D && !G.some(g => g.a < base - 10 && g.z > base + 45)) { R.gen = base; R.sur = R.net = true; }
   else {
-    let b = null; const V = G.map((g, k) => { const z = k + 1 < G.length ? G[k + 1].a : D, L = z - g.z, c = calme(g.z + 2, z - 2); return { k, a: g.z, z, L, c, s: L * (.2 + c) }; }); for (const v of V) if (v.L >= 45 && (!b || v.s > b.s)) b = v;
-    /* une scène courte, et déjà un générique juste avant elle : c'est celui-là, le début */
-    for (let k = b ? b.k - 1 : -1, x = 0; k >= 0; k--) { const v = V[k], n = x + G[k + 1].z - G[k + 1].a; if (n > 260) break; if (v.L >= 60 && (pendant || (v.c >= .6 && v.L >= 75))) { b = { ...v, c: Math.max(v.c, b.c), L: Math.max(v.L, b.L) }; x = 0; } else if (v.L >= 60) break; else x = n; }
-    if (b) { let t = b.a + 3; for (let i = pas(b.a) + 1; i < pas(b.z) - 8; i++) if (calme(i * 2, i * 2 + 12) >= .8) { t = Math.max(t, i * 2); break; } R.gen = t; R.sur = b.c >= .6 && b.L >= 75 || (pendant || apres) && b.c >= .3; }
-    else if (!G.length && I) { let s = 0, m = 0, x = 0; for (let i = N - 1; i >= pas(D * .75); i--) { s += leger(i) ? .4 : -.6; if (s > m) { m = s; x = i; } } if (x && D - x * 2 >= 45) { R.gen = x * 2; R.sur = pendant || apres; } }
+    /* derrière un générique, il ne reste que des noms et de courtes scènes : 5 min de paroles en tout, 4 min d'affilée */
+    const V = G.map((g, k) => { const z = k + 1 < G.length ? G[k + 1].a : D, L = z - g.z, c = calme(g.z + 2, z - 2), q = G.slice(k + 1).filter(x => !(I && calme(x.a - 2, x.z + 2) >= .6)).map(x => x.z - x.a); return { k, a: g.z, z, L, c, s: L * (.2 + c), ok: L >= 45 && D - g.z <= LONG && c >= .5 && q.reduce((x, y) => x + y, 0) <= 300 && Math.max(0, ...q) <= 240 }; });
+    /* rien de plus léger, dans une fin de film, que des noms sur du noir : on prend parmi les plus légers, et là le plus long */
+    for (const v of V) v.u = v.ok && I ? milieu(v.a + 4, v.z - 2) : 0; const fin = Math.min(...V.filter(v => v.ok).map(v => v.u)) * 1.6;
+    let b = null; for (const v of V) if (v.ok && v.u <= fin && (!b || v.s > b.s)) b = v;
+    if (b) {
+      /* les mêmes noms avant la scène du milieu : c'est là que le générique commence. Il faut la même image légère que dans le grand défilé, pas seulement un passage sombre du film */
+      const u = b.u, m = Math.min(seuil, 2.2 * u), m2 = Math.min(seuil, 3.2 * u); let deja = !pendant || V.some(v => v.k > b.k && v.ok && v.u <= 3.2 * u);   /* une scène au milieu des noms : seulement si TMDB l'annonce, et une seule */
+      const mm = deja ? m : m2; let c = I ? part(b.a + 2, b.z - 2, m) : .5, L = b.L;
+      if (I) for (let k = b.k - 1, x = 0; k >= 0 && !deja; k--) { const v = V[k], n = x + G[k + 1].z - G[k + 1].a; if (n > 240) break; const pm = part(v.a + 8, v.z - 20, m2); if (v.L >= 60 && v.ok && pm >= .8) { c = Math.max(c, pm); L = Math.max(L, v.L); b = v; x = 0; deja = true; } else if (v.L >= 45) break; else x = n; }
+      let t = b.a + 3, vu = !I; if (I) for (let i = pas(b.a) + 1; i < pas(b.z) - 8; i++) if (part(i * 2, i * 2 + 12, mm) >= .8) { t = Math.max(t, i * 2); vu = true; break; }
+      R.gen = t; R.net = !!I && vu && c >= .6 && L >= 75; R.sur = R.net || !!I && vu && (pendant || apres) && c >= .6 && b.z - t >= 45 || !I && L >= 150 && D - b.a <= 900;
+    }
+    else if (!G.length && I) { let s = 0, m = 0, x = 0; for (let i = N - 1; i >= pas(D - LONG); i--) { s += leger(i) ? .4 : -.6; if (s > m) { m = s; x = i; } } if (x && D - x * 2 >= 45) { R.gen = x * 2; R.sur = pendant || apres; } }
   }
   if (!R.gen) return R;
   /* les répliques qui reviennent après le début du générique ; une chanson traduite sur le défilé des noms n'en est pas une */
   const S = []; for (const g of G) if (g.a > R.gen + 8 && !(I && calme(g.a - 2, g.z + 2) >= .6)) { const p = S[S.length - 1]; if (p && g.a - p.z < 100 && I && calme(p.z, g.a) < .35) p.z = g.z; else S.push({ a: g.a, z: g.z }); }
   /* une scène sans un mot : une image qui repèse lourd, tard dans le générique (seulement si TMDB dit qu'il y en a une) */
   if (I && (apres && !S.some(s => s.a > R.gen + (D - R.gen) * .5) || pendant && !S.length)) {
-    const de = (S.length ? S[S.length - 1].z : R.gen) + 60; let r = null, x = null, trou = 0;
-    for (let i = pas(de); i < N; i++) { if (!leger(i)) { if (!x) x = { a: i, z: i }; x.z = i; trou = 0; } else if (x && ++trou > 2) { if (x.z - x.a >= 5) r = x; x = null; trou = 0; } } if (x && x.z - x.a >= 5) r = x;
+    const de = (S.length ? S[S.length - 1].z : R.gen) + 60; let r = null, x = null, trou = 0; const T = [];
+    for (let i = pas(de); i < N; i++) { if (!leger(i)) { if (!x) x = { a: i, z: i }; x.z = i; trou = 0; } else if (x && ++trou > 2) { if (x.z - x.a >= 5) T.push(r = x); x = null; trou = 0; } } if (x && x.z - x.a >= 5) T.push(r = x);
+    if (pendant && apres && !G.length && T.length > 1) { const y = T.slice(0, -1).sort((p, q) => q.z - q.a - p.z + p.a)[0]; S.push({ a: y.a * 2, z: y.z * 2 + 2, muet: true }); }   /* aucune réplique connue : les deux scènes se voient à l'image */
     if (r) S.push({ a: r.a * 2, z: r.z * 2 + 2, muet: true });
   }
   for (const s of S) {
@@ -729,6 +740,7 @@ export function scenes({ D, pistes = [], images = [], pendant = false, apres = f
     if (I) { let c = 0; for (const [t] of I) if (t <= a + 1) c = t; if (a - c < 12) a = c; }   /* pile sur une image entière : le saut est immédiat */
     a = Math.max(R.gen + 4, a); z = Math.min(D, Math.max(z, a + 4)); const p = R.sc[R.sc.length - 1]; if (!p || a > p.z + 5) R.sc.push({ a, z }); else p.z = Math.max(p.z, z);
   }
+  if (R.sc.some(s => s.z - s.a > 330) || R.sc.reduce((x, s) => x + s.z - s.a, 0) > 480) { R.sc = []; R.sur = R.net = false; }   /* si long, ce n'est pas une scène : c'est encore le film */
   return R;
 }
 export function fermer(f) { if (!f) return; try { f.input.dispose(); } catch { } if (f.av) f.av.ferme(); }
@@ -796,7 +808,7 @@ export async function brancher(el, f, { piste = 0, depart = 0, vite = 0, exact =
 
   const ms = new MS(), url = URL.createObjectURL(ms), codecV = await f.video.codec;
   let vivant = true, tour = 0, sb = null, courant = null, suite = null, vuT = depart, chaine = Promise.resolve(), debit = av && f.duree ? av.taille / f.duree : 1e6, sk = 0;
-  let coupe = /^(avc|hevc)$/.test(codecV), porte = false, hate = false, retenu = [], poids = 0, palier = 0, arrets = [], vuV = 0, cible = depart, enCours = false, bout = false, cles = [];
+  let coupe = /^(avc|hevc)$/.test(codecV), porte = false, hate = false, retenu = [], poids = 0, palier = 0, gros = 0, grosA = 0, arrets = [], vuV = 0, cible = depart, enCours = false, bout = false, cles = [];
   if (window.ManagedMediaSource) el.disableRemotePlayback = true;
   el.src = url;
   await avecDelai(new Promise(ok => ms.addEventListener('sourceopen', ok, { once: true })), 8000);
@@ -821,7 +833,10 @@ export async function brancher(el, f, { piste = 0, depart = 0, vite = 0, exact =
   const local = t => (suite && suite.octets(t, 60)) || debit;
   const seuil = () => { const v = av ? av.vite() || vite : 0, d = local(Math.max(el.currentTime, cible)), r = v ? v / (d * 1.05 * (el.playbackRate || 1)) : 1.5; return !av ? .4 : hate ? 1 : !palier && av.devant() > 8 * d ? .3 : Math.min(Math.max(r >= 3 ? .45 : r >= 2 ? .9 : r >= 1.4 ? 1.4 : r >= 1.2 ? 2.4 : r >= 1.05 ? 4.5 : 14, r >= 2.5 ? Math.min(palier, 1.4) : palier), 70e6 / d); };
   const devant = () => Math.min(vuV, sorti) - Math.max(el.currentTime, cible);
-  const ouvre = n => { if (!porte) return; porte = hate = false; if (av) av.depart = false; const L = retenu; retenu = []; poids = 0; for (const d of L) chaine = chaine.then(() => ajoute(d, n)); chaine.catch(() => { }); };
+  /* 🧱 la connexion donne moins que ce que pèse la 4K, et ça s'est déjà arrêté : une seule grosse avance (rangée sur le disque) au lieu d'un arrêt toutes les minutes. De quoi jouer 4 min d'affilée, 90 s d'avance au plus, et jamais plus de 2 min d'attente (01/01/2027) */
+  const assez = () => !gros || !av || !!av.panne || av.pos >= av.taille || Date.now() - grosA > 12e4 || devant() + av.devant() / debit >= gros;
+  const prets = () => (devant() >= seuil() || poids > 90e6) && assez();
+  const ouvre = n => { if (!porte) return; porte = hate = false; gros = 0; if (av) av.depart = false; const L = retenu; retenu = []; poids = 0; for (const d of L) chaine = chaine.then(() => ajoute(d, n)); chaine.catch(() => { }); };
   const envoie = (d, n) => { if (porte) { retenu.push(d); poids += d.byteLength; return; } return chaine = chaine.then(() => ajoute(d, n)); };
 
   /* lit le film à partir de t et l'envoie au lecteur, avec assez d'avance pour encaisser une Wi-Fi faible. loin : le film n'était pas par là */
@@ -848,7 +863,7 @@ export async function brancher(el, f, { piste = 0, depart = 0, vite = 0, exact =
     const sa = copie ? new MB.EncodedAudioPacketSource(a.codec) : new MB.AudioSampleSource({ codec: sortie, bitrate: 192000 });
     const out = new MB.Output({
       format: new MB.Mp4OutputFormat({ fastStart: 'fragmented', minimumFragmentDuration: .5, onMoof: (_, __, h) => { if (n !== tour) return; const k = coupes.find(x => x > h + .02); sorti = k === undefined ? h : k; while (coupes.length && coupes[0] < h) coupes.shift(); ouvrir = true; } }),
-      target: new MB.StreamTarget(new WritableStream({ write(c) { const x = envoie(etiq.corrige(c.data), n); if (ouvrir && porte && n === tour && devant() >= seuil()) ouvre(n); ouvrir = false; return x; } }))
+      target: new MB.StreamTarget(new WritableStream({ write(c) { const x = envoie(etiq.corrige(c.data), n); if (ouvrir && porte && n === tour && devant() >= seuil() && assez()) ouvre(n); ouvrir = false; return x; } }))
     });
     out.addVideoTrack(sv); out.addAudioTrack(sa);
     await out.start(); if (!ok()) { out.cancel().catch(() => { }); return; } courant = out;
@@ -911,7 +926,8 @@ export async function brancher(el, f, { piste = 0, depart = 0, vite = 0, exact =
             if (copie) { if (!telQuel && await bascule()) return; }
             else if (!file.length && v.timestamp - S.f / HZ > 2.5 && (S.f / HZ > vuS - .01 || v.timestamp - vuS > 5)) { await pose(S.comble(v.timestamp - 1)); fait = v.timestamp - 1; }
           }
-          if (porte && (devant() >= seuil() || poids > 90e6)) ouvre(n);
+          if (porte && prets()) ouvre(n);
+          while (ok() && porte && gros && poids > 50e6) { if (prets() || assez()) { ouvre(n); break; } await attendre(250); }   /* la mémoire est pleine : la suite s'entasse sur le disque */
         } else if (copie) { vuS = x.s.timestamp; if (garder(x.s)) { if (!telQuel && heures.mal(x.s) && await bascule()) return; await sa.add(x.s, premierS ? metaS : undefined); premierS = false; } }
         else {
           vuS = x.s.timestamp; if (vuS < fait - .5) { f.fil = false; lance(Math.max(el.currentTime, cible)); return; }   /* son rangé très loin de son image : ce fichier-là se lit autrement */
@@ -932,6 +948,7 @@ export async function brancher(el, f, { piste = 0, depart = 0, vite = 0, exact =
   const manque = () => {   /* plus d'avance en plein film : la porte se referme le temps d'en reprendre */
     if (!vivant || el.seeking || !enCours || porte || bout || !parti || avance() > .5) return;   /* parti : le film a vraiment tourné depuis la dernière porte. Sans ça, le « j'attends » que dit tout lecteur vide au lancement comptait pour une coupure : 5 s d'avance exigées à chaque saut pendant 5 minutes (23/12/2026) */
     const t = Date.now(); arrets = arrets.filter(x => t - x < 3e5); arrets.push(t); palier = [0, 5, 10, 18, 25][Math.min(4, arrets.length)]; cible = el.currentTime; porte = true; parti = false;
+    const v = av ? av.vite() : 0, r = v ? v / (local(cible) * (el.playbackRate || 1)) : 1; gros = av && arrets.length > 1 && v && r < 1.05 ? Math.min(90, Math.max(palier, 240 * (1.05 - r)), av.max / debit * .7) : 0; grosA = t;
   };
   /* 🗣️ une autre langue sans rien recharger (23/12/2026) : l'image continue, et le nouveau son se pose par-dessus l'ancien à partir de maintenant, sur le film déjà reçu.
      Rend la main quand il s'entend. Impossible (son illisible ici) : rien n'a changé, le film continue dans l'ancienne langue */
@@ -956,7 +973,7 @@ export async function brancher(el, f, { piste = 0, depart = 0, vite = 0, exact =
     pointe(t) { if (!av || av.frein || !suite || !suite.C || !(t >= 0)) return; const b = el.buffered; for (let i = 0; i < b.length; i++) if (b.start(i) <= t && b.end(i) > t + 1) return; av.pointe(suite.C[suite.repere(t)].clusterPosition, Math.min(10 * MO, Math.max(MO, 2.5 * local(t)))); },
     /* le film d'avant arrive au bout de son avance : celui-ci part avec ce qu'il a, dès une seconde */
     presse() { hate = true; if (devant() >= 1) ouvre(tour); },
-    etat() { const v = av ? av.vite() : 0; return { sur: v > 0 && !av.essaie() && (av.fen > 2200 || debit > 1.5 * v || debit < .5 * v), vif: av && !av.plein() ? av.vif() : -1, faut: seuil(), attend: porte, part: porte ? Math.max(0, Math.min(.99, devant() / seuil())) : 1, vite: v, fond: av ? av.fond() : 0, debit, avance: avance(), reserve: av ? av.devant() / debit : 0, dernier: av ? av.dernier : Date.now(), arrets: arrets.length, avec: !!av, faim: av && av.pos < av.taille && !av.plein() ? Date.now() - av.dernier : 0 }; },
+    etat() { const v = av ? av.vite() : 0; return { sur: v > 0 && !av.essaie() && (av.fen > 2200 || debit > 1.5 * v || debit < .5 * v), vif: av && !av.plein() ? av.vif() : -1, faut: seuil(), attend: porte, part: porte ? Math.max(0, Math.min(.99, devant() / seuil(), gros && av && !assez() ? (devant() + av.devant() / debit) / gros : 1)) : 1, vite: v, fond: av ? av.fond() : 0, debit, avance: avance(), reserve: av ? av.devant() / debit : 0, dernier: av ? av.dernier : Date.now(), arrets: arrets.length, avec: !!av, faim: av && av.pos < av.taille && !av.plein() ? Date.now() - av.dernier : 0 }; },
     fin() { if (!vivant) return; if (/^e?ac3$/.test(sortie) && (el.error || !parti && Date.now() - t00 > 3e4)) sansDolby = true; vivant = false; tour++; clearTimeout(sk); clearInterval(freine); if (suite) suite.ferme(); if (reveil) reveil(); el.removeEventListener('timeupdate', vu); el.removeEventListener('seeking', cherche); el.removeEventListener('waiting', manque); el.removeEventListener('playing', part); if (courant) courant.cancel().catch(() => { }); URL.revokeObjectURL(url); fermer(f); }
   };
 }

@@ -100,6 +100,9 @@ select.sel{appearance:none;background:#000 url("data:image/svg+xml,%3Csvg xmlns=
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14px;font-weight:600;color:#e6e6e6}
 .meta i{font-style:normal;color:#bbb}
 .age{display:inline-flex;align-items:center;border:1px solid #ffffff99;padding:0 5px;font-size:12px;line-height:18px;font-weight:600;border-radius:2px}
+.hd.k4{border:1.5px solid #ffd166;color:#ffd166;box-shadow:0 0 9px #ffd16640}#mq{display:contents}
+.edt{font:inherit;font-size:13px;font-weight:800;line-height:1.25;letter-spacing:.02em;color:#ffd98a;background:#000a;border:1px solid #e50914;border-radius:999px;padding:3px 12px;cursor:pointer;white-space:nowrap;transition:transform .15s,background .15s}button.edt:hover{background:#e5091440;transform:scale(1.04)}button.edt:active{transform:scale(.96)}.edt.non{color:#ffffffb8;border-color:#e50914a0;cursor:default}
+.card .bdg.bvl{background:#e50914;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis}.card.port .bdg.bvl{left:50%;transform:translateX(-50%);bottom:0;background:#e50914;color:#fff;font-size:10px;line-height:1.3;padding:2px 8px;border-radius:5px 5px 0 0}.card:not(.port):not(.top) .bdg.bvg{right:auto;left:0;border-radius:var(--r) 0 6px 0}.card:not(.port):not(.top) .bdg.bvb{top:auto;bottom:0;right:auto;left:0;border-radius:0 6px 0 var(--r)}.card .lbt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.2}.card .lbt.h{margin-bottom:12px}@media(max-width:760px){.card .lbt{font-size:11.5px}}
 .hd{border:1px solid #ffffff80;padding:0 4px;font-size:10px;line-height:15px;font-weight:700;border-radius:3px}
 .btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 24px 0 18px;border-radius:999px;font-weight:800;font-size:16px;transition:background .2s,transform .1s}
@@ -380,7 +383,7 @@ select.sel{appearance:none;background:#000 url("data:image/svg+xml,%3Csvg xmlns=
 .card .bdg~.inf,.card .inf{position:absolute;top:6px;left:6px;width:32px;height:32px;border-radius:50%;background:#000a;font-size:18px;display:grid;place-items:center;opacity:0;transition:opacity .2s;z-index:2}
 .card .inf.ote,.card .inf.usb{left:auto;right:6px}.card.part{opacity:0;transform:scale(.86);transition:opacity .18s,transform .18s;pointer-events:none}
 .card:hover .inf,.card:focus-within .inf{opacity:1}.card .inf:hover{background:#000}
-.card:not(.port):not(.top) .bdg{bottom:auto;top:8px;left:auto;right:8px;transform:none;font-size:10px}.card .t10~.bdg{display:none}
+.card:not(.port):not(.top) .bdg{bottom:auto;top:0;left:auto;right:0;transform:none;font-size:9.5px;line-height:1.3;padding:2px 7px 3px;border-radius:0 var(--r) 0 6px}.card .t10~.bdg{display:none}
 .card .pg{left:0;right:0;bottom:0;height:4px;border-radius:0}.card .lb small{font-weight:500}
 .card.nf22-card:hover,.card.gd:hover,.grid .card:hover{box-shadow:0 0 0 3px #fff}
 .card.fant,.hero .att{background:#242424;cursor:default}.hero .att,.grid .card.fant,.row.vient .card.fant{animation:sh 1.3s ease-in-out infinite}.card.top.fant{border-radius:6px}
@@ -409,6 +412,12 @@ select.sel{appearance:none;background:#000 url("data:image/svg+xml,%3Csvg xmlns=
 /* le disque dur, dans « Mes téléchargements » */
 .dkb{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 var(--gut) 22px;padding:14px 18px;border-radius:12px;background:#ffffff12;font-size:15px}.dkb p{margin:0;flex:1 1 320px;color:#ddd}.dkb b{color:#fff}.dkb.ok{background:#46d36917}.dkb.non{background:#ff9a3d24;box-shadow:inset 0 0 0 1px #ff9a3d66}.dkb .btn.mini{height:40px;padding:0 16px}
 .card.sd img{opacity:.35}.card.sd::after{content:"🔌 Disque dur débranché";position:absolute;left:8px;top:8px;padding:3px 9px;border-radius:4px;background:#000c;font-size:12px;font-weight:700}
+/* un téléchargement en route : le pourcentage en grand, et de quoi le mettre en pause ou l'enlever, sans passer la souris dessus (02/01/2027) */
+.card.enc img{filter:brightness(.4) saturate(.8)}.gan{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:clamp(62px,32%,108px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#0a0c11 80%,#0000 82%),conic-gradient(var(--acc2) calc(var(--p)*1%),#ffffff38 0);box-shadow:0 6px 20px #000a;pointer-events:none}.gan b{font:800 clamp(19px,1.5vw,28px)/1 "Figtree";color:#fff;font-variant-numeric:tabular-nums}.gan b i{font-style:normal;font-size:.56em;margin-left:1px;opacity:.85}.card.stop .gan{background:radial-gradient(closest-side,#0a0c11 80%,#0000 82%),conic-gradient(#ffc14d calc(var(--p)*1%),#ffffff38 0)}.card.stop .pg i{background:#ffc14d}
+.card.enc .pg{height:6px;background:#ffffff38}.card.enc .lb{padding-bottom:14px}.card.gd .lb small{color:#e2e2e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.card.enc .inf,.dls .card .inf{opacity:1}.card.enc .inf{width:36px;height:36px;background:#000c;box-shadow:inset 0 0 0 1px #ffffff40}.card.enc .inf[data-jette]{left:auto;right:6px}.card.enc .inf:hover{background:#fff;color:#111}.inf .ps{width:12px;height:14px;border:solid currentColor;border-width:0 4px;box-sizing:border-box}
+.card.gd{--n:5}.grid.dls{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}.dls .lb{font-size:16px;padding-left:14px}.dls .lb small{font-size:13.5px;margin-top:2px}.gbi{display:flex;flex-wrap:wrap;gap:10px;margin:0 var(--gut) 10px}.gbi span{padding:8px 16px;border-radius:99px;background:#ffffff14;color:#ddd;font-size:15px}.gbi b{color:#fff;font-weight:800}
+@media (max-width:1100px){.card.gd{--n:3.4}}@media (max-width:760px){.card.gd{--n:1.5}.grid.dls{grid-template-columns:minmax(0,1fr)}.dls .gan b{font-size:26px}}
+.card.enc .lb{white-space:nowrap}
 /* les sagas */
 .card .bdg.ok{background:#1f8f4e;color:#fff}.card.sgt.vu>img{opacity:.55}.card.sg .lb{font-size:15px}
 .sgh{position:relative;margin-top:calc(-1*var(--nav));min-height:clamp(360px,62vh,640px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}

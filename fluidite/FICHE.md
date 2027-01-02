@@ -6,6 +6,9 @@ Cette page est faite par `node fluidite/garde.mjs`. Pour ajouter une ligne, c’
 
 ## 🎬 L’image du film
 
+- **La 4K ne redescend plus jamais toute seule** (01/01/2027). Quand une vraie 4K existe, le lecteur reste en 4K jusqu’à la fin, même si la Wi-Fi baisse. Il peut prendre une 4K plus légère du même film, jamais une 1080p. (Avant, la 1080p prenait sa place quand la connexion ne suivait pas.)
+- **Plus aucune couche noire ni fenêtre ouverte derrière un film** (02/01/2027). La couche noire venait de Dark Reader, une extension du navigateur qui repeint chaque page en sombre : elle est maintenant refusée par l’appli. Et pendant un film, les fenêtres du tracker dorment derrière lui.
+- **Une seule grosse réserve, pas dix petits arrêts** (01/01/2027). Si la connexion donne moins que ce que le film demande, le lecteur fait une réserve jusqu’à 90 secondes d’un coup, puis repart. Et il en garde plus d’avance au début du film.
 - **Deux bases d’horaires pour les génériques** (26/12/2026). Le bouton existe sur plus d’épisodes. Le lecteur ne lit qu’un petit fichier par série (3 Ko), jamais la base entière, et n’attend jamais plus de 2,5 secondes.
 - **Les boutons « Passer » visent toujours la vidéo du moment** (26/12/2026). Avant, si la version changeait pendant que le bouton était là, le clic partait dans l’ancienne vidéo : rien ne bougeait.
 - **Les boutons « Passer » ont leur place à eux** (26/12/2026). Un message du lecteur ne les retarde plus et ne les cache plus.
@@ -22,7 +25,7 @@ Cette page est faite par `node fluidite/garde.mjs`. Pour ajouter une ligne, c’
 - **Mac et iPhone un peu anciens : les films en Dolby et DTS se lancent** (24/12/2026). Avant la version 26, Safari ne sait pas refabriquer du son : presque toutes les versions françaises échouaient. Le Dolby lui est donné tel quel (Apple le lit tout seul), le reste est converti par la page, sans perte.
 - **Beaucoup de monde en même temps** (24/12/2026). Pendant un film, l’appli ne demande presque plus rien à la base en ligne. À partir de 60 comptes, elle relit moins de choses à la fois. Simulé : 1000 personnes et un film chacune tiennent dans la base gratuite ; avant, 100 la dépassaient déjà. Si elle est pleine, les films continuent.
 - **Tout démarre en 1080p, la 4K quand tu la choisis** (23/12/2026). La 4K demande quatre fois plus de travail à l’appareil. La belle 1080p partait donc la première, sur tous les écrans (demandé le 24/12/2026). Depuis le 26/12/2026, à ta demande, c’est la 4K (voir la ligne d’après) ; la version choisie dans « Sources » est toujours retenue pour ce titre.
-- **Tout démarre dans la plus belle version, la 4K quand elle existe** (26/12/2026). Demandé le 26/12/2026. La 1080p prend sa place toute seule si la connexion ne suit pas, si cet appareil saute des images en 4K, ou sur un téléphone.
+- **Tout démarre dans la plus belle version, la 4K quand elle existe** (26/12/2026). Demandé le 26/12/2026. La 1080p ne part la première que sur un téléphone, ou si cet appareil n’arrive vraiment pas à afficher la 4K. Depuis le 01/01/2027, la connexion ne fait plus redescendre.
 - **Un add-on de sous-titres lent ou mort ne retient plus les autres** (28/12/2026). Chaque add-on montre ses sous-titres dès qu’il répond. Avant, tout attendait le plus lent, jusqu’à 12 secondes. On décide dès qu’il y a du français, ou au bout de 6 secondes.
 - **La version sous-titrée en français prend la place sans couper le film** (28/12/2026). Quand un titre n’existe pas en français parlé et que les add-ons n’ont rien en français, la version « VOSTFR » se prépare derrière. À qualité égale, elle part directement en premier. Sinon, les sous-titres anglais sont mis.
 - **Les fausses versions françaises ne sont plus ouvertes avant la vraie** (26/12/2026). Une version avec dix drapeaux ou plus annonce ses sous-titres, pas son son. Elle passait pour française et s’ouvrait avant la vraie. Mesuré : l’image en 2,5 secondes au lieu de 11,4. Et quand la liste des 4K est là, l’appli n’attend plus 4 secondes.
@@ -92,4 +95,4 @@ Ce qui peut ralentir une page est compté. Une nouveauté qui en ajoute est refu
 | écouteurs de la souris sur toute la page | 5 | 5 |
 | minuteurs de moins d’un dixième de seconde | 1 | 1 |
 | règles qui font recalculer toute la page (*+*, div+div) | 0 | 0 |
-| poids de la page, en Ko | 5210 | 5400 |
+| poids de la page, en Ko | 5262 | 5400 |
